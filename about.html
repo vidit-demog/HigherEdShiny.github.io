@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Continuing Education Among Scientists &amp; Engineers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --accent: #2dd4bf;
+    --accent-dark: #0d9488;
+    --ink: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background-color: #f4f6fb;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cg fill='none' stroke='%23bfe6e0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='12' y='18' width='30' height='22' rx='2'/%3E%3Cline x1='27' y1='18' x2='27' y2='40'/%3E%3Cpolygon points='95,16 126,27 95,38 64,27'/%3E%3Cline x1='95' y1='38' x2='95' y2='52'/%3E%3Ccircle cx='95' cy='55' r='2.5'/%3E%3Cline x1='120' y1='118' x2='150' y2='88'/%3E%3Cpolygon points='150,88 159,84 154,95'/%3E%3Crect x='18' y='96' width='26' height='18' rx='2'/%3E%3Cline x1='31' y1='96' x2='31' y2='114'/%3E%3Ccircle cx='150' cy='150' r='13'/%3E%3Cline x1='143' y1='150' x2='157' y2='150'/%3E%3Cline x1='150' y1='143' x2='150' y2='157'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 30px;
+  }
+  .wrap { max-width: 720px; width: 100%; }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0 0 22px;
+  }
+  p.lead {
+    font-size: 16.5px;
+    line-height: 1.75;
+    color: #1f2937;
+    margin: 0 0 18px;
+  }
+  p {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #334155;
+    margin: 0 0 18px;
+  }
+  h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 36px 0 18px;
+  }
+  .card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 720px) {
+    .card-row { grid-template-columns: 1fr; }
+  }
+  .info-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+  }
+  .info-card h3 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  .info-card p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0 0 14px;
+    flex-grow: 1;
+  }
+  .info-card a {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    text-decoration: none;
+  }
+  .info-card a:hover { text-decoration: underline; }
+
+  .site-footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #dde2ea;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+  .site-footer a { color: #0d9488; text-decoration: none; font-weight: 600; }
+  .site-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="eyebrow">About</div>
+  <h1>Why this site exists</h1>
+
+  <p class="lead">
+    I built this mainly so I would have something live to point to on a resume or a LinkedIn
+    profile: a working example of how I approach a dataset, rather than a static writeup.
+    Decoding the raw IPUMS extract, building the survey-weighted summaries, and putting together
+    both a client-side dashboard and a live R Shiny app are all meant to show that process end
+    to end, in the open.
+  </p>
+
+  <p>
+    This one leans in the other direction from some of my other work. It is a larger dataset,
+    over 223,000 respondents pulled from five separate SESTAT survey samples spanning 2010 and
+    2013, each carrying its own survey weight. Getting the value labels decoded correctly and
+    keeping the weighted and unweighted numbers straight was most of the actual work. For a
+    sense of how I handle a smaller, more targeted dataset, or a longer piece of written
+    analysis, the links below are a better reference than this site on its own.
+  </p>
+
+  <h2>More of my work</h2>
+  <div class="card-row">
+    <div class="info-card">
+      <h3>Maternal Health Risk</h3>
+      <p>An interactive dashboard and classifier built on a maternal health risk dataset, with the exploratory work and data quality checks left visible.</p>
+      <a href="https://vidit-demog.github.io/MaternalHealthRisk.github.io/" target="_blank" rel="noopener">View the site &rarr;</a>
+    </div>
+    <div class="info-card">
+      <h3>Data QA/QC and cleaning</h3>
+      <p>A repository working through incident hypertension data, with the raw data handling, QA/QC checks, and analysis code left visible rather than abstracted away.</p>
+      <a href="https://github.com/vidit-demog/Incident_hypertension" target="_blank" rel="noopener">View the repository &rarr;</a>
+    </div>
+    <div class="info-card">
+      <h3>MS practicum report</h3>
+      <p>A longitudinal analysis of biological aging using Health and Retirement Study data, built with a hierarchical model and validated against mortality and disease outcomes.</p>
+      <a href="assets/vidit-tripathi-practicum-report.pdf" target="_blank" rel="noopener">Download the report (PDF) &rarr;</a>
+    </div>
+  </div>
+
+  <div class="site-footer">
+    Built by Vidit Tripathi &middot; <a href="https://www.linkedin.com/in/vidit-tripathi/" target="_blank" rel="noopener">LinkedIn</a>.
+    See the <a href="index.html">home page</a> for the dataset this site is based on.
+  </div>
+</div>
+
+</body>
+</html>

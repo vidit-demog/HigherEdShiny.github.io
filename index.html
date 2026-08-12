@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Continuing Education Among Scientists & Engineers — IPUMS Higher Ed</title>
+<title>Continuing Education Among Scientists & Engineers | IPUMS Higher Ed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Inter:wght@400;500;600&display=swap">
@@ -204,32 +204,36 @@
 
   <div class="about">
     <h2>About this project</h2>
-    <p>This project explores continuing-education patterns among U.S. scientists and engineers, using microdata from <strong>IPUMS Higher Ed</strong> — specifically the SESTAT National Survey of College Graduates (NSCG), Survey of Doctorate Recipients (SDR), and National Survey of Recent College Graduates (NSRCG) for 2010 and 2013.</p>
-    <p>The dashboards below let you filter by sample and survey weighting to see who's taking courses, what degrees they're pursuing, which fields they're studying, why they're doing it, and whether their employer is footing the bill.</p>
-    <p>Two versions are available: a lightweight static dashboard that loads instantly with no server required, and a fully interactive R Shiny app with live filtering and hover tooltips.</p>
+    <p>This project explores continuing-education patterns among U.S. scientists and engineers, using microdata from <strong>IPUMS Higher Ed</strong>, specifically the SESTAT National Survey of College Graduates (NSCG), Survey of Doctorate Recipients (SDR), and National Survey of Recent College Graduates (NSRCG) for 2010 and 2013.</p>
+    <p>Both dashboards below let you filter by sample and survey weighting to see who's taking courses, what degrees they're pursuing, which fields they're studying, why they're doing it, and whether their employer is footing the bill. Both have the same filtering and hover detail on every chart.</p>
+    <p>The difference is how they run: one is a self-contained page that works entirely in your browser once it loads, and the other is a live R Shiny app running on its own server.</p>
   </div>
 
   <div class="options">
     <div class="card">
-      <span class="tag">Static · instant load</span>
+      <span class="tag">Client-side · instant load</span>
       <h3>Static Dashboard</h3>
-      <p>A fast, self-contained HTML dashboard with the core charts and filters. Runs entirely in your browser — no server, no wait.</p>
+      <p>All the charts on one page, with filtering and hover detail on each. Runs entirely in your browser, no live server required.</p>
       <a href="dashboard.html">Open static dashboard →</a>
     </div>
     <div class="card">
-      <span class="tag">Interactive · live filters</span>
+      <span class="tag">Live · R Shiny</span>
       <h3>Interactive Dashboard</h3>
-      <p>The full R Shiny app: live filtering, weighted/unweighted toggles, and hover tooltips with exact values on every chart.</p>
+      <p>The same filtering and hover detail, running on a live R backend. Pick one chart at a time and read a summary that updates as you filter.</p>
       <a href="https://vidit-demog.shinyapps.io/Continuing_Education_Among_Scientists_and_Engineers/" target="_blank" rel="noopener">Open interactive dashboard →</a>
     </div>
   </div>
+
+  <p style="text-align:center; margin: 0 0 18px;">
+    <a href="about.html" style="color:#0d9488; font-size:13.5px; font-weight:600; text-decoration:none;">About this project →</a>
+  </p>
 
   <div class="citation-footer">
     <p>
       Data source: Minnesota Population Center, <em>IPUMS Higher Ed: Version 1.0</em>
       [dataset], Minneapolis, MN: University of Minnesota, 2016,
       <a href="https://doi.org/10.18128/D100.V1.0" target="_blank">doi.org/10.18128/D100.V1.0</a>
-      — <a href="https://www.ipums.org" target="_blank">www.ipums.org</a>
+      &middot; <a href="https://www.ipums.org" target="_blank">www.ipums.org</a>
     </p>
   </div>
 
