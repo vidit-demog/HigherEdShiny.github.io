@@ -5,7 +5,7 @@ account: vidit-demog
 server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 17690688
-bundleId: 12397957
+bundleId: 12401385
 url: https://vidit-demog.shinyapps.io/Continuing_Education_Among_Scientists_and_Engineers/
 version: 1
 asMultiple: FALSE

@@ -26,8 +26,8 @@ if (!is.factor(data$SAMPLE)) {
   )
   key <- as.character(data$SAMPLE)
   data$SAMPLE <- factor(key, levels = names(sample_labels),
-                        labels = ifelse(names(sample_labels) %in% key,
-                                        sample_labels[names(sample_labels) %in% key], key))
+                         labels = ifelse(names(sample_labels) %in% key,
+                                          sample_labels[names(sample_labels) %in% key], key))
 }
 
 reason_vars <- intersect(
@@ -132,6 +132,14 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cg fill='none' stroke='%23bfe6e0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='12' y='18' width='30' height='22' rx='2'/%3E%3Cline x1='27' y1='18' x2='27' y2='40'/%3E%3Cpolygon points='95,16 126,27 95,38 64,27'/%3E%3Cline x1='95' y1='38' x2='95' y2='52'/%3E%3Ccircle cx='95' cy='55' r='2.5'/%3E%3Cline x1='120' y1='118' x2='150' y2='88'/%3E%3Cpolygon points='150,88 159,84 154,95'/%3E%3Crect x='18' y='96' width='26' height='18' rx='2'/%3E%3Cline x1='31' y1='96' x2='31' y2='114'/%3E%3Ccircle cx='150' cy='150' r='13'/%3E%3Cline x1='143' y1='150' x2='157' y2='150'/%3E%3Cline x1='150' y1='143' x2='150' y2='157'/%3E%3C/g%3E%3C/svg%3E");
   background-repeat: repeat;
   font-family: 'Inter', -apple-system, sans-serif;
+}
+.back-link {
+  display: inline-block;
+  color: #0d9488;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  margin: 18px 0 0 24px;
 }
 .title-band {
   display: flex;
@@ -245,71 +253,73 @@ ui <- fluidPage(
               href = "https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Inter:wght@400;500;600&display=swap"),
     tags$style(HTML(app_css))
   ),
-  
+
+  a(class = "back-link", href = "https://vidit-demog.github.io/HigherEdShiny.github.io/", "← Back to home"),
+
   div(class = "title-band",
-      div(class = "title-icon-badge", uiOutput("icon_left")),
-      div(class = "title-text-wrap",
-          div(class = "title-eyebrow", "IPUMS Higher Ed"),
-          h1(class = "app-title", "Continuing Education Among Scientists & Engineers")
-      ),
-      div(class = "title-icon-badge", uiOutput("icon_right"))
+    div(class = "title-icon-badge", uiOutput("icon_left")),
+    div(class = "title-text-wrap",
+      div(class = "title-eyebrow", "IPUMS Higher Ed"),
+      h1(class = "app-title", "Continuing Education Among Scientists & Engineers")
+    ),
+    div(class = "title-icon-badge", uiOutput("icon_right"))
   ),
-  
+
   div(class = "dash-wrap",
-      fluidRow(
-        column(3,
-               div(class = "left-col",
-                   div(class = "panel-box filters-box",
-                       h4("Filters"),
-                       checkboxGroupInput("samples", "Samples included",
-                                          choices = sample_choices, selected = sample_choices),
-                       checkboxInput("weighted", "Weighted (population estimates)", value = TRUE),
-                       checkboxInput("exclude_na", "Exclude N/A (skips)", value = TRUE)
-                   ),
-                   div(class = "panel-box insight-box",
-                       h4("Snapshot"),
-                       uiOutput("insight_text")
-                   )
-               )
-        ),
-        column(9,
-               div(class = "right-col",
-                   div(class = "panel-box chooser-box",
-                       selectInput("chart_choice", NULL, choices = chart_choices, selected = "samples", width = "100%")
-                   ),
-                   div(class = "panel-box plot-box",
-                       girafeOutput("main_plot", height = "100%")
-                   )
-               )
+    fluidRow(
+      column(3,
+        div(class = "left-col",
+          div(class = "panel-box filters-box",
+            h4("Filters"),
+            checkboxGroupInput("samples", "Samples included",
+                                choices = sample_choices, selected = sample_choices),
+            checkboxInput("weighted", "Weighted (population estimates)", value = TRUE),
+            checkboxInput("exclude_na", "Exclude N/A (skips)", value = TRUE)
+          ),
+          div(class = "panel-box insight-box",
+            h4("Snapshot"),
+            uiOutput("insight_text")
+          )
+        )
+      ),
+      column(9,
+        div(class = "right-col",
+          div(class = "panel-box chooser-box",
+            selectInput("chart_choice", NULL, choices = chart_choices, selected = "samples", width = "100%")
+          ),
+          div(class = "panel-box plot-box",
+            girafeOutput("main_plot", height = "100%")
+          )
         )
       )
+    )
   ),
-  
+
   div(class = "citation-footer",
-      p(
-        "Data source: Minnesota Population Center, ", em("IPUMS Higher Ed: Version 1.0"),
-        " [dataset], Minneapolis, MN: University of Minnesota, 2016, ",
-        a(href = "https://doi.org/10.18128/D100.V1.0", target = "_blank", "doi.org/10.18128/D100.V1.0"),
-        " — ", a(href = "https://www.ipums.org", target = "_blank", "www.ipums.org")
-      )
+    p(
+      "Data source: Minnesota Population Center, ", em("IPUMS Higher Ed: Version 1.0"),
+      " [dataset], Minneapolis, MN: University of Minnesota, 2016, ",
+      a(href = "https://doi.org/10.18128/D100.V1.0", target = "_blank", "doi.org/10.18128/D100.V1.0"),
+      " — ", a(href = "https://www.ipums.org", target = "_blank", "www.ipums.org")
+    )
   )
 )
 
 server <- function(input, output, session) {
-  
+
   filtered <- reactive({
     req(input$samples)
     data %>% filter(as.character(SAMPLE) %in% input$samples)
   })
-  
+
   current_accent <- reactive({
     a <- chart_accent[[input$chart_choice]]
     if (is.null(a)) light_palette[1] else a
   })
-  
+
   output$icon_left  <- renderUI({ HTML(earth_icon(current_accent())) })
   output$icon_right <- renderUI({ HTML(ink_icon(current_accent())) })
-  
+
   summarize_var <- function(df, var) {
     d <- df
     if (isTRUE(input$exclude_na)) {
@@ -322,7 +332,7 @@ server <- function(input, output, session) {
       d %>% count(category = as.character(.data[[var]]), name = "value")
     }
   }
-  
+
   bar_plot <- function(df, var, fill = light_palette[1], title = NULL) {
     d <- summarize_var(df, var) %>% mutate(tt = exact_fmt(value))
     ggplot(d, aes(x = fct_reorder(category, value), y = value)) +
@@ -334,28 +344,28 @@ server <- function(input, output, session) {
       labs(x = NULL, y = if (isTRUE(input$weighted)) "Weighted estimate" else "N", title = title) +
       theme_dash()
   }
-  
+
   output$insight_text <- renderUI({
     d <- filtered()
     weighted <- isTRUE(input$weighted)
-    
+
     n_unw <- nrow(d)
     n_w   <- sum(d$WEIGHT)
     headline_val   <- if (weighted) count_fmt(n_w) else comma(n_unw)
     headline_label <- if (weighted) "people in the target population (weighted estimate)" else "respondents in the sample (unweighted)"
     aux_val   <- if (weighted) comma(n_unw) else count_fmt(n_w)
     aux_label <- if (weighted) "unweighted N" else "weighted estimate"
-    
+
     valid_acfpt <- d %>% filter(!grepl(na_pattern, as.character(ACFPT), ignore.case = TRUE))
     num_taking <- if (weighted) sum(valid_acfpt$WEIGHT) else nrow(valid_acfpt)
     den_taking <- if (weighted) n_w else n_unw
     pct_taking <- if (den_taking > 0) 100 * num_taking / den_taking else 0
-    
+
     emp <- d %>% filter(as.character(ACCCEP) %in% c("Yes", "No"))
     num_emp <- if (weighted) sum(emp$WEIGHT[as.character(emp$ACCCEP) == "Yes"]) else sum(as.character(emp$ACCCEP) == "Yes")
     den_emp <- if (weighted) sum(emp$WEIGHT) else nrow(emp)
     pct_emp <- if (den_emp > 0) 100 * num_emp / den_emp else 0
-    
+
     top_reason <- bind_rows(lapply(reason_vars, function(v) {
       dv <- d %>% filter(as.character(.data[[v]]) %in% c("Yes", "No"))
       if (weighted) {
@@ -365,9 +375,9 @@ server <- function(input, output, session) {
       }
       tibble(label = unname(var_titles[v]), pct = ifelse(tot > 0, 100 * yes / tot, 0))
     })) %>% arrange(desc(pct)) %>% slice(1)
-    
+
     n_samples <- length(input$samples)
-    
+
     tagList(
       p(HTML(sprintf(
         "Showing <b>%s</b> %s across <b>%d</b> selected sample%s.",
@@ -389,76 +399,76 @@ server <- function(input, output, session) {
         )))
     )
   })
-  
+
   output$main_plot <- renderGirafe({
     d <- filtered()
     weighted <- isTRUE(input$weighted)
     ylab_txt <- if (weighted) "Weighted estimate" else "N"
-    
+
     p <- switch(input$chart_choice,
-                
-                "samples" = {
-                  dd <- d %>% group_by(SAMPLE = as.character(SAMPLE)) %>%
-                    summarise(value = if (weighted) sum(WEIGHT) else n(), .groups = "drop") %>%
-                    mutate(tt = exact_fmt(value))
-                  ggplot(dd, aes(x = fct_reorder(SAMPLE, value), y = value)) +
-                    geom_col_interactive(aes(tooltip = tt, data_id = SAMPLE), fill = light_palette[1], width = 0.6) +
-                    geom_text(aes(label = count_fmt(value)), hjust = -0.15, size = 4, color = "#f2f2f2") +
-                    coord_flip(clip = "off") +
-                    scale_x_discrete(labels = wrap28) +
-                    scale_y_continuous(labels = count_fmt, expand = expansion(mult = c(0, 0.18))) +
-                    labs(x = NULL, y = ylab_txt) +
-                    theme_dash()
-                },
-                
-                "acfpt"   = bar_plot(d, "ACFPT",   fill = light_palette[2]),
-                "acdrg"   = bar_plot(d, "ACDRG",   fill = light_palette[3]),
-                "nacedmg" = bar_plot(d, "NACEDMG", fill = light_palette[4]),
-                "acccep"  = bar_plot(d, "ACCCEP",  fill = light_palette[5]),
-                
-                "reasons" = {
-                  res <- bind_rows(lapply(reason_vars, function(v) {
-                    dv <- d %>% filter(as.character(.data[[v]]) %in% c("Yes", "No"))
-                    if (weighted) {
-                      yes <- sum(dv$WEIGHT[as.character(dv[[v]]) == "Yes"]); tot <- sum(dv$WEIGHT)
-                    } else {
-                      yes <- sum(as.character(dv[[v]]) == "Yes"); tot <- nrow(dv)
-                    }
-                    tibble(variable = unname(var_titles[v]), pct = ifelse(tot > 0, 100 * yes / tot, 0))
-                  })) %>% mutate(tt = paste0(sprintf("%.1f", pct), "%"))
-                  ggplot(res, aes(x = fct_reorder(variable, pct), y = pct)) +
-                    geom_col_interactive(aes(tooltip = tt, data_id = variable), fill = light_palette[7], width = 0.65) +
-                    geom_text(aes(label = paste0(round(pct), "%")), hjust = -0.15, size = 4, color = "#f2f2f2") +
-                    coord_flip(clip = "off") +
-                    scale_x_discrete(labels = wrap28) +
-                    scale_y_continuous(limits = c(0, 108), labels = label_number(suffix = "%"),
-                                       expand = expansion(mult = c(0, 0))) +
-                    labs(x = NULL, y = "% Yes") +
-                    theme_dash()
-                },
-                
-                "acfpt_year" = {
-                  dd <- d
-                  if (isTRUE(input$exclude_na)) {
-                    dd <- dd %>% filter(!grepl(na_pattern, as.character(ACFPT), ignore.case = TRUE))
-                  }
-                  dd <- dd %>%
-                    group_by(YEAR = as.character(YEAR), ACFPT = as.character(ACFPT)) %>%
-                    summarise(value = if (weighted) sum(WEIGHT) else n(), .groups = "drop") %>%
-                    mutate(tt = exact_fmt(value))
-                  ggplot(dd, aes(x = YEAR, y = value, fill = ACFPT)) +
-                    geom_col_interactive(aes(tooltip = tt, data_id = interaction(YEAR, ACFPT)),
-                                         position = position_dodge(width = 0.7), width = 0.6) +
-                    geom_text(aes(label = count_fmt(value)), position = position_dodge(width = 0.7),
-                              vjust = -0.5, size = 3.8, color = "#f2f2f2") +
-                    scale_y_continuous(labels = count_fmt, expand = expansion(mult = c(0, 0.15))) +
-                    scale_fill_manual(values = light_palette) +
-                    labs(x = NULL, y = ylab_txt) +
-                    theme_dash() +
-                    theme(legend.position = "bottom")
-                }
+
+      "samples" = {
+        dd <- d %>% group_by(SAMPLE = as.character(SAMPLE)) %>%
+          summarise(value = if (weighted) sum(WEIGHT) else n(), .groups = "drop") %>%
+          mutate(tt = exact_fmt(value))
+        ggplot(dd, aes(x = fct_reorder(SAMPLE, value), y = value)) +
+          geom_col_interactive(aes(tooltip = tt, data_id = SAMPLE), fill = light_palette[1], width = 0.6) +
+          geom_text(aes(label = count_fmt(value)), hjust = -0.15, size = 4, color = "#f2f2f2") +
+          coord_flip(clip = "off") +
+          scale_x_discrete(labels = wrap28) +
+          scale_y_continuous(labels = count_fmt, expand = expansion(mult = c(0, 0.18))) +
+          labs(x = NULL, y = ylab_txt) +
+          theme_dash()
+      },
+
+      "acfpt"   = bar_plot(d, "ACFPT",   fill = light_palette[2]),
+      "acdrg"   = bar_plot(d, "ACDRG",   fill = light_palette[3]),
+      "nacedmg" = bar_plot(d, "NACEDMG", fill = light_palette[4]),
+      "acccep"  = bar_plot(d, "ACCCEP",  fill = light_palette[5]),
+
+      "reasons" = {
+        res <- bind_rows(lapply(reason_vars, function(v) {
+          dv <- d %>% filter(as.character(.data[[v]]) %in% c("Yes", "No"))
+          if (weighted) {
+            yes <- sum(dv$WEIGHT[as.character(dv[[v]]) == "Yes"]); tot <- sum(dv$WEIGHT)
+          } else {
+            yes <- sum(as.character(dv[[v]]) == "Yes"); tot <- nrow(dv)
+          }
+          tibble(variable = unname(var_titles[v]), pct = ifelse(tot > 0, 100 * yes / tot, 0))
+        })) %>% mutate(tt = paste0(sprintf("%.1f", pct), "%"))
+        ggplot(res, aes(x = fct_reorder(variable, pct), y = pct)) +
+          geom_col_interactive(aes(tooltip = tt, data_id = variable), fill = light_palette[7], width = 0.65) +
+          geom_text(aes(label = paste0(round(pct), "%")), hjust = -0.15, size = 4, color = "#f2f2f2") +
+          coord_flip(clip = "off") +
+          scale_x_discrete(labels = wrap28) +
+          scale_y_continuous(limits = c(0, 108), labels = label_number(suffix = "%"),
+                              expand = expansion(mult = c(0, 0))) +
+          labs(x = NULL, y = "% Yes") +
+          theme_dash()
+      },
+
+      "acfpt_year" = {
+        dd <- d
+        if (isTRUE(input$exclude_na)) {
+          dd <- dd %>% filter(!grepl(na_pattern, as.character(ACFPT), ignore.case = TRUE))
+        }
+        dd <- dd %>%
+          group_by(YEAR = as.character(YEAR), ACFPT = as.character(ACFPT)) %>%
+          summarise(value = if (weighted) sum(WEIGHT) else n(), .groups = "drop") %>%
+          mutate(tt = exact_fmt(value))
+        ggplot(dd, aes(x = YEAR, y = value, fill = ACFPT)) +
+          geom_col_interactive(aes(tooltip = tt, data_id = interaction(YEAR, ACFPT)),
+                                position = position_dodge(width = 0.7), width = 0.6) +
+          geom_text(aes(label = count_fmt(value)), position = position_dodge(width = 0.7),
+                    vjust = -0.5, size = 3.8, color = "#f2f2f2") +
+          scale_y_continuous(labels = count_fmt, expand = expansion(mult = c(0, 0.15))) +
+          scale_fill_manual(values = light_palette) +
+          labs(x = NULL, y = ylab_txt) +
+          theme_dash() +
+          theme(legend.position = "bottom")
+      }
     )
-    
+
     girafe(
       ggobj = p,
       width_svg = 10, height_svg = 6,
