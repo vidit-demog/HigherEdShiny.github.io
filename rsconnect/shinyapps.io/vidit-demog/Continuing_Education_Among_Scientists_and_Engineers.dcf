@@ -1,0 +1,12 @@
+name: Continuing_Education_Among_Scientists_and_Engineers
+title: Continuing_Education_Among_Scientists_and_Engineers
+username: vidit-demog
+account: vidit-demog
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17690688
+bundleId: 12397957
+url: https://vidit-demog.shinyapps.io/Continuing_Education_Among_Scientists_and_Engineers/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

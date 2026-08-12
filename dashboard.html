@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IPUMS Higher Ed Dashboard — Continuing Education (SESTAT 2010/2013)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #171e2e;
+    --panel-border: #262f45;
+    --accent: #5b8def;
+    --accent2: #f2994a;
+    --text: #e7ecf6;
+    --muted: #9aa7c2;
+    --good: #4cc9a0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, #0b0f19 0%, #0f1420 100%);
+    color: var(--text);
+    padding: 24px 32px 60px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .layout { display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: start; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+  .filters label { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; cursor: pointer; }
+  .filters input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--panel-border); font-size: 13px; }
+  .switch { position: relative; width: 40px; height: 22px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #2b3450; border-radius: 22px; cursor: pointer; transition: .2s; }
+  .slider:before { content: ""; position: absolute; height: 16px; width: 16px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .2s; }
+  input:checked + .slider { background: var(--accent); }
+  input:checked + .slider:before { transform: translateX(18px); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 16px 18px; }
+  .kpi .val { font-size: 24px; font-weight: 700; }
+  .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .chart-card { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 16px 18px; }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-card h3 { font-size: 13px; font-weight: 600; margin: 0 0 12px; color: var(--text); }
+  .chart-card .note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  canvas { max-height: 300px; }
+  .full canvas { max-height: 340px; }
+  footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<h1>Continuing Education Among Scientists & Engineers</h1>
+<div class="subtitle">IPUMS Higher Ed extract — SESTAT National Survey of College Graduates, Survey of Doctorate Recipients, and National Survey of Recent College Graduates (2010 &amp; 2013)</div>
+
+<div class="layout">
+  <div class="panel">
+    <h3>Samples included</h3>
+    <div class="filters" id="groupFilters"></div>
+
+    <div class="toggle-row">
+      <span>Weighted (pop. est.)</span>
+      <label class="switch"><input type="checkbox" id="weightedToggle" checked><span class="slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span>Exclude N/A (skips)</span>
+      <label class="switch"><input type="checkbox" id="excludeNAToggle" checked><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div>
+    <div class="kpis" id="kpiRow"></div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Respondents by sample</h3>
+        <canvas id="chartSamples"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Enrollment status (currently taking courses)</h3>
+        <canvas id="chartACFPT"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Type of degree being pursued</h3>
+        <canvas id="chartACDRG"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Field of major for current degree</h3>
+        <canvas id="chartNACEDMG"></canvas>
+      </div>
+      <div class="chart-card full">
+        <h3>Reasons for taking courses (% answering "Yes")</h3>
+        <canvas id="chartReasons"></canvas>
+        <div class="note">Computed among respondents with a valid (non-skip) answer to each reason item.</div>
+      </div>
+      <div class="chart-card">
+        <h3>School-related costs paid by employer</h3>
+        <canvas id="chartACCCEP"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Enrollment status by year</h3>
+        <canvas id="chartACFPTbyYear"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Source: IPUMS Higher Ed (highered.ipums.org). Values coded 97 (survey exclusion) and 98 (logical skip / not applicable) reflect respondents outside a question's scope.</footer>
+
+<script id="data-blob" type="application/json">
+{"labels": {"ACFPT": {"1": "Part-time student", "2": "Full-time student", "3": "Not enrolled, taking courses", "97": "Excluded", "98": "N/A (not in scope)"}, "ACDRG": {"0": "No specific degree/cert", "1": "Bachelor's", "2": "Masters", "3": "Doctorate", "4": "Professional", "5": "Other", "97": "Excluded", "98": "N/A (not in scope)"}, "NACEDMG": {"1": "Computer & math sciences", "2": "Bio/ag/environmental life sci", "3": "Physical & related sciences", "4": "Social & related sciences", "5": "Engineering", "6": "S&E-related fields", "7": "Non-S&E fields", "97": "Excluded", "98": "N/A (not in scope)"}, "ACADV": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A"}, "ACCAR": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A"}, "ACCHG": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A"}, "ACINT": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A"}, "ACLIC": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A"}, "ACOTP": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A"}, "ACSKL": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A"}, "ACCCEP": {"0": "No", "1": "Yes", "97": "Excluded", "98": "N/A (not in scope)"}}, "var_titles": {"ACFPT": "Enrollment status (course-taking)", "ACDRG": "Type of degree pursued", "NACEDMG": "Field of major (current degree)", "ACADV": "Reason: increase advancement opportunities", "ACCAR": "Reason: further education before career", "ACCHG": "Reason: facilitate field change", "ACINT": "Reason: leisure/personal interest", "ACLIC": "Reason: licensure/certification", "ACOTP": "Reason: grad school/employer required/other", "ACSKL": "Reason: gain further skills in field", "ACCCEP": "School costs paid by employer"}, "groups_meta": {"2010_1": {"year": 2010, "surid": 1, "surid_label": "NSCG", "sample": "00901", "sample_label": "NSCG 2010"}, "2010_2": {"year": 2010, "surid": 2, "surid_label": "SDR", "sample": "00902", "sample_label": "SDR 2010"}, "2010_3": {"year": 2010, "surid": 3, "surid_label": "NSRCG", "sample": "00903", "sample_label": "NSRCG 2010"}, "2013_1": {"year": 2013, "surid": 1, "surid_label": "NSCG", "sample": "01001", "sample_label": "NSCG 2013"}, "2013_2": {"year": 2013, "surid": 2, "surid_label": "SDR", "sample": "01002", "sample_label": "SDR 2013"}}, "base": {"2010_1": {"n": 64601, "w": 24594362.1633}, "2010_2": {"n": 31462, "w": 805453.9788}, "2010_3": {"n": 12274, "w": 1482355.2849}, "2013_1": {"n": 84456, "w": 28112439.041399997}, "2013_2": {"n": 30696, "w": 837939.263}}, "agg": {"ACFPT": {"2010_1": {"1": {"n": 2369, "w": 694691.4858}, "2": {"n": 1788, "w": 603248.6745}, "3": {"n": 925, "w": 323109.653}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"1": {"n": 143, "w": 3077.3908}, "2": {"n": 188, "w": 4501.6934}, "3": {"n": 444, "w": 10817.8154}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"1": {"n": 3134, "w": 372725.15869999997}, "2": {"n": 614, "w": 78381.8271}, "3": {"n": 357, "w": 48036.1514}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"1": {"n": 5407, "w": 1106702.0826}, "2": {"n": 2498, "w": 634110.9913}, "3": {"n": 1188, "w": 389058.8133}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"1": {"n": 87, "w": 1976.0095}, "2": {"n": 164, "w": 4317.2472}, "3": {"n": 417, "w": 10449.3246}, "98": {"n": 30028, "w": 821196.6817}}}, "ACDRG": {"2010_1": {"0": {"n": 741, "w": 248720.5139}, "1": {"n": 170, "w": 73765.7301}, "2": {"n": 1999, "w": 740225.4853}, "3": {"n": 1465, "w": 269627.812}, "4": {"n": 372, "w": 136047.7054}, "5": {"n": 335, "w": 152662.5666}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 409, "w": 9898.342}, "1": {"n": 16, "w": 393.227}, "2": {"n": 214, "w": 5057.1246}, "3": {"n": 22, "w": 468.7061}, "4": {"n": 73, "w": 1559.4283}, "5": {"n": 41, "w": 1020.0716}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 272, "w": 33038.4584}, "1": {"n": 128, "w": 20203.1502}, "2": {"n": 1460, "w": 230472.3901}, "3": {"n": 1566, "w": 99705.8494}, "4": {"n": 535, "w": 93418.6173}, "5": {"n": 144, "w": 22304.6718}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 962, "w": 314514.3862}, "1": {"n": 326, "w": 109962.2302}, "2": {"n": 3350, "w": 925940.0197}, "3": {"n": 2941, "w": 387162.6327}, "4": {"n": 1069, "w": 246491.4361}, "5": {"n": 445, "w": 145801.1823}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 383, "w": 9551.7688}, "1": {"n": 14, "w": 343.0757}, "2": {"n": 149, "w": 3837.2729}, "3": {"n": 25, "w": 635.441}, "4": {"n": 44, "w": 1114.5669}, "5": {"n": 53, "w": 1260.456}, "98": {"n": 30028, "w": 821196.6817}}}, "NACEDMG": {"2010_1": {"1": {"n": 270, "w": 82682.11200000001}, "2": {"n": 360, "w": 74274.0521}, "3": {"n": 271, "w": 29310.922300000002}, "4": {"n": 549, "w": 138779.3345}, "5": {"n": 406, "w": 89722.9661}, "6": {"n": 936, "w": 407313.2487}, "7": {"n": 1549, "w": 550246.6637}, "98": {"n": 60260, "w": 23222032.8639}}, "2010_2": {"1": {"n": 16, "w": 356.25849999999997}, "2": {"n": 11, "w": 287.4408}, "3": {"n": 1, "w": 9.3639}, "4": {"n": 29, "w": 653.3065}, "5": {"n": 6, "w": 137.44740000000002}, "6": {"n": 111, "w": 2401.3834}, "7": {"n": 192, "w": 4653.3571}, "98": {"n": 31096, "w": 796955.4212}}, "2010_3": {"1": {"n": 217, "w": 20484.25}, "2": {"n": 243, "w": 32484.1813}, "3": {"n": 311, "w": 14634.0767}, "4": {"n": 604, "w": 72050.7816}, "5": {"n": 887, "w": 39394.7304}, "6": {"n": 843, "w": 169261.3375}, "7": {"n": 728, "w": 117795.3213}, "98": {"n": 8441, "w": 1016250.6061}}, "2013_1": {"1": {"n": 527, "w": 112483.9815}, "2": {"n": 658, "w": 92858.6423}, "3": {"n": 447, "w": 43572.2967}, "4": {"n": 1015, "w": 202533.5127}, "5": {"n": 1097, "w": 118928.9654}, "6": {"n": 2095, "w": 624551.246}, "7": {"n": 2292, "w": 620428.8564}, "98": {"n": 76325, "w": 26297081.5404}}, "2013_2": {"1": {"n": 21, "w": 592.6191}, "2": {"n": 11, "w": 254.6976}, "3": {"n": 3, "w": 78.84270000000001}, "4": {"n": 19, "w": 424.8609}, "5": {"n": 7, "w": 204.7974}, "6": {"n": 83, "w": 2030.085}, "7": {"n": 141, "w": 3604.9098}, "98": {"n": 30411, "w": 830748.4505}}}, "ACADV": {"2010_1": {"0": {"n": 1575, "w": 515192.5078}, "1": {"n": 3507, "w": 1105857.3055}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 465, "w": 11484.9411}, "1": {"n": 310, "w": 6911.9585}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 1314, "w": 148668.3146}, "1": {"n": 2791, "w": 350474.8226}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 2750, "w": 641169.5821}, "1": {"n": 6343, "w": 1488702.3051}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 389, "w": 10279.6587}, "1": {"n": 279, "w": 6462.9226}, "98": {"n": 30028, "w": 821196.6817}}}, "ACCAR": {"2010_1": {"0": {"n": 2307, "w": 783097.9414}, "1": {"n": 2775, "w": 837951.8719}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 513, "w": 12613.3349}, "1": {"n": 262, "w": 5783.5647}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 841, "w": 104554.8666}, "1": {"n": 3264, "w": 394588.2706}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 3500, "w": 889364.4778}, "1": {"n": 5593, "w": 1240507.4094}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 477, "w": 12175.9711}, "1": {"n": 191, "w": 4566.6102}, "98": {"n": 30028, "w": 821196.6817}}}, "ACCHG": {"2010_1": {"0": {"n": 3384, "w": 1055267.4406}, "1": {"n": 1698, "w": 565782.3727}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 528, "w": 12616.0519}, "1": {"n": 247, "w": 5780.8477}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 3098, "w": 364462.8255}, "1": {"n": 1007, "w": 134680.3117}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 6165, "w": 1348380.8603}, "1": {"n": 2928, "w": 781491.0269}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 478, "w": 12089.5231}, "1": {"n": 190, "w": 4653.0582}, "98": {"n": 30028, "w": 821196.6817}}}, "ACINT": {"2010_1": {"0": {"n": 2687, "w": 897871.4735}, "1": {"n": 2395, "w": 723178.3398}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 331, "w": 7545.019}, "1": {"n": 444, "w": 10851.8806}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 2337, "w": 307683.7742}, "1": {"n": 1768, "w": 191459.363}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 5534, "w": 1299674.02}, "1": {"n": 3559, "w": 830197.8672}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 286, "w": 6786.3718}, "1": {"n": 382, "w": 9956.2095}, "98": {"n": 30028, "w": 821196.6817}}}, "ACLIC": {"2010_1": {"0": {"n": 3477, "w": 986804.0475}, "1": {"n": 1605, "w": 634245.7658}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 597, "w": 14345.1523}, "1": {"n": 178, "w": 4051.7473}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 2803, "w": 265765.0971}, "1": {"n": 1302, "w": 233378.0401}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 6083, "w": 1298921.0183}, "1": {"n": 3010, "w": 830950.8689}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 513, "w": 13040.3817}, "1": {"n": 155, "w": 3702.1996}, "98": {"n": 30028, "w": 821196.6817}}}, "ACOTP": {"2010_1": {"0": {"n": 3069, "w": 983827.1297}, "1": {"n": 2013, "w": 637222.6836}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 613, "w": 14792.4519}, "1": {"n": 162, "w": 3604.4477}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 2037, "w": 233555.3342}, "1": {"n": 2068, "w": 265587.803}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 5435, "w": 1251266.4483}, "1": {"n": 3658, "w": 878605.4389}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 546, "w": 13902.8487}, "1": {"n": 122, "w": 2839.7326}, "98": {"n": 30028, "w": 821196.6817}}}, "ACSKL": {"2010_1": {"0": {"n": 1295, "w": 409354.9223}, "1": {"n": 3787, "w": 1211694.891}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 367, "w": 9205.6426}, "1": {"n": 408, "w": 9191.257}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 803, "w": 112432.3846}, "1": {"n": 3302, "w": 386710.7526}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 2295, "w": 614656.3362}, "1": {"n": 6798, "w": 1515215.551}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 296, "w": 7756.0804}, "1": {"n": 372, "w": 8986.500900000001}, "98": {"n": 30028, "w": 821196.6817}}}, "ACCCEP": {"2010_1": {"0": {"n": 2934, "w": 1030426.212}, "1": {"n": 2148, "w": 590623.6013}, "98": {"n": 59519, "w": 22973312.35}}, "2010_2": {"0": {"n": 477, "w": 11793.0601}, "1": {"n": 298, "w": 6603.8395}, "98": {"n": 30687, "w": 787057.0792}}, "2010_3": {"0": {"n": 2800, "w": 382894.2748}, "1": {"n": 1305, "w": 116248.8624}, "98": {"n": 8169, "w": 983212.1477}}, "2013_1": {"0": {"n": 5478, "w": 1477484.805}, "1": {"n": 3615, "w": 652387.0822}, "98": {"n": 75363, "w": 25982567.1542}}, "2013_2": {"0": {"n": 413, "w": 10758.6906}, "1": {"n": 255, "w": 5983.8907}, "98": {"n": 30028, "w": 821196.6817}}}}, "analysis_vars": ["ACFPT", "ACDRG", "NACEDMG", "ACADV", "ACCAR", "ACCHG", "ACINT", "ACLIC", "ACOTP", "ACSKL", "ACCCEP"]}
+</script>
+
+<script>
+const DATA = JSON.parse(document.getElementById('data-blob').textContent);
+const { labels, var_titles, groups_meta, base, agg, analysis_vars } = DATA;
+const groupKeys = Object.keys(groups_meta);
+
+const palette = ['#5b8def','#f2994a','#4cc9a0','#e85d75','#9b7fe0','#f2c94c','#56ccf2','#bb86fc'];
+
+function makeFilters() {
+  const el = document.getElementById('groupFilters');
+  groupKeys.forEach(g => {
+    const meta = groups_meta[g];
+    const lab = document.createElement('label');
+    lab.innerHTML = `<input type="checkbox" class="grpChk" value="${g}" checked> ${meta.sample_label}`;
+    el.appendChild(lab);
+  });
+}
+makeFilters();
+
+function selectedGroups() {
+  return Array.from(document.querySelectorAll('.grpChk:checked')).map(c => c.value);
+}
+function isWeighted() { return document.getElementById('weightedToggle').checked; }
+function excludeNA() { return document.getElementById('excludeNAToggle').checked; }
+
+// sum category counts for a variable across selected groups
+function sumVar(varName, groups, weighted) {
+  const totals = {};
+  groups.forEach(g => {
+    const d = agg[varName][g];
+    if (!d) return;
+    Object.keys(d).forEach(cat => {
+      const v = weighted ? d[cat].w : d[cat].n;
+      totals[cat] = (totals[cat] || 0) + v;
+    });
+  });
+  return totals;
+}
+
+function fmtNum(n) {
+  if (n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+  return Math.round(n).toLocaleString();
+}
+
+let charts = {};
+function upsertChart(id, config) {
+  if (charts[id]) { charts[id].destroy(); }
+  charts[id] = new Chart(document.getElementById(id), config);
+}
+
+function renderKPIs(groups, weighted) {
+  let n = 0, w = 0;
+  groups.forEach(g => { n += base[g].n; w += base[g].w; });
+
+  // % currently taking courses (ACFPT in 1,2,3)
+  const acfpt = sumVar('ACFPT', groups, weighted);
+  const takingTotal = Object.keys(acfpt).filter(k => k !== '98' && k !== '97').reduce((s,k)=>s+acfpt[k],0);
+  const overallTotal = Object.keys(acfpt).reduce((s,k)=>s+acfpt[k],0);
+  const pctTaking = overallTotal > 0 ? (takingTotal/overallTotal*100) : 0;
+
+  // % employer paid (of those with valid answer)
+  const acccep = sumVar('ACCCEP', groups, weighted);
+  const yesEmp = acccep['1'] || 0;
+  const noEmp = acccep['0'] || 0;
+  const pctEmp = (yesEmp+noEmp) > 0 ? (yesEmp/(yesEmp+noEmp)*100) : 0;
+
+  const kpis = [
+    { val: fmtNum(n), lbl: 'Respondents (unweighted N)' },
+    { val: fmtNum(w), lbl: 'Weighted population estimate' },
+    { val: pctTaking.toFixed(1) + '%', lbl: '% currently taking courses' },
+    { val: pctEmp.toFixed(1) + '%', lbl: '% with costs paid by employer' },
+  ];
+  document.getElementById('kpiRow').innerHTML = kpis.map(k =>
+    `<div class="kpi"><div class="val">${k.val}</div><div class="lbl">${k.lbl}</div></div>`
+  ).join('');
+}
+
+function categoryChart(canvasId, varName, groups, weighted, excNA, type) {
+  const totals = sumVar(varName, groups, weighted);
+  let cats = Object.keys(totals);
+  if (excNA) cats = cats.filter(c => c !== '98' && c !== '97');
+  cats.sort((a,b) => totals[b]-totals[a]);
+  const labs = cats.map(c => labels[varName][c] || c);
+  const vals = cats.map(c => totals[c]);
+
+  upsertChart(canvasId, {
+    type: type,
+    data: {
+      labels: labs,
+      datasets: [{
+        data: vals,
+        backgroundColor: type === 'pie' ? palette : palette[0],
+        borderRadius: type === 'bar' ? 6 : 0,
+        borderColor: type === 'pie' ? '#171e2e' : undefined,
+        borderWidth: type === 'pie' ? 2 : 0,
+      }]
+    },
+    options: {
+      indexAxis: type === 'bar' ? 'y' : undefined,
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: type === 'pie', position: 'right', labels: { color: '#e7ecf6', font: {size: 11} } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.label}: ${fmtNum(ctx.parsed.x ?? ctx.parsed.y ?? ctx.parsed)} (${weighted ? 'weighted' : 'n'})`
+          }
+        }
+      },
+      scales: type === 'bar' ? {
+        x: { ticks: { color: '#9aa7c2', callback: v => fmtNum(v) }, grid: { color: '#262f45' } },
+        y: { ticks: { color: '#e7ecf6', font: {size: 11} }, grid: { display: false } }
+      } : undefined
+    }
+  });
+}
+
+function samplesChart(groups, weighted) {
+  const allG = groupKeys;
+  const vals = allG.map(g => weighted ? base[g].w : base[g].n);
+  const bg = allG.map(g => groups.includes(g) ? palette[0] : '#2b3450');
+  upsertChart('chartSamples', {
+    type: 'bar',
+    data: {
+      labels: allG.map(g => groups_meta[g].sample_label),
+      datasets: [{ data: vals, backgroundColor: bg, borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtNum(ctx.parsed.y) } } },
+      scales: {
+        x: { ticks: { color: '#9aa7c2', font:{size:11} }, grid: { display: false } },
+        y: { ticks: { color: '#9aa7c2', callback: v => fmtNum(v) }, grid: { color: '#262f45' } }
+      }
+    }
+  });
+}
+
+function reasonsChart(groups, weighted, excNA) {
+  const reasonVars = ['ACADV','ACCAR','ACCHG','ACINT','ACLIC','ACOTP','ACSKL'];
+  const pct = reasonVars.map(v => {
+    const t = sumVar(v, groups, weighted);
+    const yes = t['1'] || 0, no = t['0'] || 0;
+    return (yes+no) > 0 ? (yes/(yes+no)*100) : 0;
+  });
+  const labs = reasonVars.map(v => var_titles[v].replace('Reason: ',''));
+  upsertChart('chartReasons', {
+    type: 'bar',
+    data: { labels: labs, datasets: [{ data: pct, backgroundColor: palette[2], borderRadius: 6 }] },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.x.toFixed(1) + '%' } } },
+      scales: {
+        x: { min: 0, max: 100, ticks: { color: '#9aa7c2', callback: v => v+'%' }, grid: { color: '#262f45' } },
+        y: { ticks: { color: '#e7ecf6', font:{size:11} }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function acfptByYearChart(groups, weighted, excNA) {
+  const years = [...new Set(groups.map(g => groups_meta[g].year))].sort();
+  let cats = Object.keys(labels['ACFPT']);
+  if (excNA) cats = cats.filter(c => c !== '98' && c !== '97');
+  cats = cats.filter(c => ['1','2','3'].includes(c));
+
+  const datasets = cats.map((c, i) => ({
+    label: labels['ACFPT'][c],
+    backgroundColor: palette[i],
+    borderRadius: 6,
+    data: years.map(y => {
+      const gs = groups.filter(g => groups_meta[g].year === y);
+      const t = sumVar('ACFPT', gs, weighted);
+      return t[c] || 0;
+    })
+  }));
+
+  upsertChart('chartACFPTbyYear', {
+    type: 'bar',
+    data: { labels: years.map(String), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { color: '#e7ecf6', font:{size:11} } },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)}` } }
+      },
+      scales: {
+        x: { ticks: { color: '#9aa7c2' }, grid: { display: false } },
+        y: { ticks: { color: '#9aa7c2', callback: v => fmtNum(v) }, grid: { color: '#262f45' }, stacked: false }
+      }
+    }
+  });
+}
+
+function renderAll() {
+  const groups = selectedGroups();
+  const weighted = isWeighted();
+  const excNA = excludeNA();
+
+  renderKPIs(groups, weighted);
+  samplesChart(groups, weighted);
+  categoryChart('chartACFPT', 'ACFPT', groups, weighted, excNA, 'pie');
+  categoryChart('chartACDRG', 'ACDRG', groups, weighted, excNA, 'bar');
+  categoryChart('chartNACEDMG', 'NACEDMG', groups, weighted, excNA, 'bar');
+  categoryChart('chartACCCEP', 'ACCCEP', groups, weighted, excNA, 'pie');
+  reasonsChart(groups, weighted, excNA);
+  acfptByYearChart(groups, weighted, excNA);
+}
+
+document.addEventListener('change', e => {
+  if (e.target.matches('.grpChk, #weightedToggle, #excludeNAToggle')) renderAll();
+});
+
+renderAll();
+</script>
+
+</body>
+</html>

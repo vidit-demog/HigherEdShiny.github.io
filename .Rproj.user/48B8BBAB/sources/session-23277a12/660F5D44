@@ -1,0 +1,26 @@
+{
+    "id": "660F5D44",
+    "path": "~/Documents/Shiny Folder/app.R",
+    "project_path": "app.R",
+    "type": "r_source",
+    "hash": "3502107609",
+    "contents": "",
+    "dirty": false,
+    "created": 1786477318946.0,
+    "source_on_save": false,
+    "relative_order": 1,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "474,20",
+        "scrollLine": "458"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1786493325,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1786493325523,
+    "read_only": false,
+    "read_only_alternatives": []
+}
